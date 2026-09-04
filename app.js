@@ -1,5 +1,5 @@
 import express from 'express';
-import v1Router from './V1/index.js';
+import v1Router from './v1/index.js';
 
 const app = express();
 
