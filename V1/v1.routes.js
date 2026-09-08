@@ -8,6 +8,7 @@ import investigacionesRouter from './routes/investigaciones.routes.js';
 const router = express.Router({ mergeParams: true });
 
 router.use('/auth', authRouter);
+
 router.use('/usuarios', usuariosRouter);
 router.use('/categorias', categoriasRouter);
 router.use('/casos', casosRouter);

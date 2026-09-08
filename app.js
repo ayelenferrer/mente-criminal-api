@@ -1,5 +1,6 @@
+import "dotenv/config";
 import express from 'express';
-import v1Router from './v1/index.js';
+import v1Router from './v1/v1.routes.js';
 
 const app = express();
 
