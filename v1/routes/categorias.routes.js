@@ -1,10 +1,19 @@
 import express from 'express';
+import { agregarCategoriaSchema, editarCategoriaSchema } from '../validators/categorias.validators.js';
+import { validateBodyMiddleware } from '../middlewares/validateBody.middleware.js';
+import { guardarCategoria,
+        obtenerCategorias,
+        obtenerCategoriaPorId,
+        editarCategoria,
+        eliminarCategoria }
+from '../controllers/categorias.controllers.js';
+
 const router = express.Router({ mergeParams: true });
 
-router.get('/', (req, res) => res.send('GET /categorias'));
-router.get('/:id', (req, res) => res.send('GET /categorias/:id'));
-router.post('/', (req, res) => res.send('POST /categorias'));
-router.patch('/:id', (req, res) => res.send('PATCH /categorias/:id'));
-router.delete('/:id', (req, res) => res.send('DELETE /categorias/:id'));
+router.get('/', obtenerCategorias);
+router.get('/:id', obtenerCategoriaPorId);
+router.post('/', validateBodyMiddleware(agregarCategoriaSchema), guardarCategoria);
+router.patch('/:id', validateBodyMiddleware(editarCategoriaSchema), editarCategoria);
+router.delete('/:id', eliminarCategoria);
 
 export default router;
