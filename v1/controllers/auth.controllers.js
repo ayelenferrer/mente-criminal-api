@@ -1,15 +1,14 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import { obtenerUsuarioPorEmailService, guardarUsuarioService } from "../services/usuarios.services.js";
 
-let usuarios = [];
 
-
-export const login = (req, res) => {
+export const login = async (req, res) => {
     const { email, password } = req.validatedBody;
     if (!email || !password) {
         return res.status(400).json({ message: "Email y contraseña son requeridos" });
     }
-    const userFound = usuarios.find(u => u.email === email);
+    const userFound = await obtenerUsuarioPorEmailService(email);
     if (!userFound) {
         return res.status(401).json({ message: "Email y/o contraseña incorrectos" });
     }
@@ -22,10 +21,10 @@ export const login = (req, res) => {
     res.json({ message: "Login exitoso", token });
 }
 
-export const register = (req, res) => {
+export const register = async (req, res) => {
     const { nombre, email, password } = req.validatedBody;
 
-    const userFound = usuarios.find(u => u.email === email);
+    const userFound = await obtenerUsuarioPorEmailService(email);
     if (userFound) {
         return res.status(409).json({ message: "Usuario ya existe" });
     }
@@ -36,7 +35,8 @@ export const register = (req, res) => {
         hashedPassword
     };
 
-    usuarios.push(newUser);
+    await guardarUsuarioService(newUser);
+
     const token = jwt.sign({ email }, process.env.JWT_SECRET, { expiresIn: "1h" });
     res.status(201).json({ message: "Usuario registrado exitosamente", token });
 } 
