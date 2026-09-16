@@ -1,9 +1,9 @@
 import Usuario from '../models/usuario.model.js';
 
 export const guardarUsuarioService = async (usuarioData) => {
-    const nuevoUsuario = new Usuario(usuarioData);
-    await nuevoUsuario.save();
-    return nuevoUsuario;
+    const usuarioNuevo = new Usuario(usuarioData);
+    await usuarioNuevo.save();
+    return usuarioNuevo;
 }
 
 export const obtenerUsuariosService = async () => {
@@ -19,6 +19,11 @@ export const obtenerUsuarioPorEmailService = async (email) => {
 export const obtenerUsuarioPorIdService = async (id) => {
     const usuario = await Usuario.findById(id);
     return usuario;
+}
+
+export const editarUsuarioService = async (id, usuarioData) => {
+    const usuarioEditado = await Usuario.findByIdAndUpdate(id, usuarioData, { new: true });
+    return usuarioEditado;
 }
 
 export const eliminarUsuarioService = async (id) => {
