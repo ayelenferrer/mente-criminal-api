@@ -9,6 +9,7 @@ const router = express.Router({ mergeParams: true });
 
 router.use('/auth', authRouter);
 
+//Rutas protegidas
 router.use('/usuarios', usuariosRouter);
 router.use('/categorias', categoriasRouter);
 router.use('/casos', casosRouter);
