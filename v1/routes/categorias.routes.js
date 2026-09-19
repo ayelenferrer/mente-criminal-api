@@ -10,6 +10,8 @@ from '../controllers/categorias.controllers.js';
 
 const router = express.Router({ mergeParams: true });
 
+
+//solo admin
 router.get('/', obtenerCategorias);
 router.get('/:id', obtenerCategoriaPorId);
 router.post('/', validateBodyMiddleware(agregarCategoriaSchema), guardarCategoria);

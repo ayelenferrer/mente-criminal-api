@@ -17,7 +17,11 @@ export const login = async (req, res) => {
         return res.status(401).json({ message: "Email y/o contraseña incorrectos" });
     }
 
-    const token = jwt.sign({ email }, process.env.JWT_SECRET, { expiresIn: "1h" });
+    const token = jwt.sign(
+        { id: userFound._id, email: userFound.email, rol: userFound.rol },
+        process.env.JWT_SECRET,
+        { expiresIn: "1h" }
+    );
     res.json({ message: "Login exitoso", token });
 }
 
@@ -35,8 +39,12 @@ export const register = async (req, res) => {
         hashedPassword
     };
 
-    await guardarUsuarioService(newUser);
+    const usuarioCreado = await guardarUsuarioService(newUser);
 
-    const token = jwt.sign({ email }, process.env.JWT_SECRET, { expiresIn: "1h" });
+    const token = jwt.sign(
+        { id: usuarioCreado._id, email: usuarioCreado.email, rol: usuarioCreado.rol },
+        process.env.JWT_SECRET,
+        { expiresIn: "1h" }
+    );
     res.status(201).json({ message: "Usuario registrado exitosamente", token });
 } 
