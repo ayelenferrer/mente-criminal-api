@@ -18,11 +18,8 @@ export const guardarInvestigacionService = async (investigacionData) => {
     const usuarioEncontrado = await Usuario.findById(usuarioId);
 
     if (usuarioEncontrado.plan === "plus") {
-        const cantidadEnCurso = await Investigacion.countDocuments({
-            usuario: usuarioId,
-            estado: "en_curso"
-        });
-        if (cantidadEnCurso >= LIMITE_PLUS) {
+        const cantidadTotal = await Investigacion.countDocuments({ usuario: usuarioId });
+        if (cantidadTotal >= LIMITE_PLUS) {
             return { error: "LIMITE_ALCANZADO" };
         }
     }

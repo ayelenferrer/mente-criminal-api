@@ -9,7 +9,7 @@ import {
 } from '../services/casos.services.js';
 
 export const guardarCaso = async (req, res) => {
-    const casoData = req.body;
+    const casoData = req.validatedBody;
     const casoGuardado = await guardarCasoService(casoData);
     res.status(201).json({ casoGuardado });
 }
@@ -43,7 +43,7 @@ export const publicarCaso = async (req, res) => {
 
 export const editarCaso = async (req, res) => {
     const { id } = req.params;
-    const casoData = req.body;
+    const casoData = req.validatedBody;
     const casoEditado = await editarCasoService(id, casoData);
     if (!casoEditado) return res.status(404).json({ message: "Caso no encontrado" });
     res.status(200).json({ casoEditado });

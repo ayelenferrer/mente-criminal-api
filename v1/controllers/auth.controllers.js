@@ -33,19 +33,7 @@ export const register = async (req, res) => {
         return res.status(409).json({ message: "Usuario ya existe" });
     }
     const hashedPassword = bcrypt.hashSync(password, Number(process.env.SALTING_ROUNDS));
-    const newUser = {
-        nombre,
-        email,
-        hashedPassword
-    };
-
-    const usuarioGuardado = await guardarUsuarioService(newUser);
-
-const token = jwt.sign(
-    { id: usuarioGuardado._id, email, rol: usuarioGuardado.rol },
-    process.env.JWT_SECRET,
-    { expiresIn: "1h" }
-);
+    const newUser = { nombre, email, hashedPassword };
 
     const usuarioCreado = await guardarUsuarioService(newUser);
 
@@ -54,6 +42,5 @@ const token = jwt.sign(
         process.env.JWT_SECRET,
         { expiresIn: "1h" }
     );
-
     res.status(201).json({ message: "Usuario registrado exitosamente", token });
-} 
+}
