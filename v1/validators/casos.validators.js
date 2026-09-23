@@ -51,7 +51,7 @@ export const agregarCasoSchema = joi.object({
         'any.only': 'La dificultad debe ser facil, medio o dificil',
         'any.required': 'La dificultad es obligatoria'
     }),
-    tema: joi.string().max(200).allow('').optional()
+    tema: joi.string().max(200).allow('').optional(),
     ubicacion: joi.string().min(2).max(100).required().messages({
         'string.min': 'La ubicación debe tener al menos {#limit} caracteres',
         'string.max': 'La ubicación no puede tener más de {#limit} caracteres',

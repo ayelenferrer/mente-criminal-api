@@ -8,43 +8,23 @@ export const guardarCasoService = async (casoData) => {
     return casoNuevo;
 }
 
-
 export const obtenerCasosService = async (esAdmin, page = 1, limit = 10, filtros = {}) => {
     const skip = (page - 1) * limit;
     const filtro = esAdmin ? {} : { estado: "publicado" };
 
-    if (filtros.categoria) {
-        filtro.categoria = filtros.categoria;
-    }
-    if (filtros.dificultad) {
-        filtro.dificultad = filtros.dificultad;
-    }
+    if (filtros.categoria) filtro.categoria = filtros.categoria;
+    if (filtros.dificultad) filtro.dificultad = filtros.dificultad;
 
     const [casos, total] = await Promise.all([
         Caso.find(filtro).skip(skip).limit(limit),
         Caso.countDocuments(filtro)
     ]);
 
-    return {
-        casos,
-        total,
-        page: Number(page),
-        totalPages: Math.ceil(total / limit)
-    };
-}
-
-export const obtenerCasoPorIdService = async (id) => {
-    const caso = await Caso.findById(id).select("-solucion");
-
-export const obtenerCasosService = async (incluirBorradores) => {
-    const filtro = incluirBorradores ? {} : { estado: "publicado" };
-    const casos = await Caso.find(filtro);
-    return casos;
+    return { casos, total, page: Number(page), totalPages: Math.ceil(total / limit) };
 }
 
 export const obtenerCasoPorIdService = async (id) => {
     const caso = await Caso.findById(id);
-
     return caso;
 }
 

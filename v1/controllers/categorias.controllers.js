@@ -8,7 +8,7 @@ import {
 import Caso from '../models/caso.model.js';
 
 export const guardarCategoria = async (req, res) => {
-    const categoriaData = req.body;
+    const categoriaData = req.validatedBody;
     const categoriaGuardada = await guardarCategoriaService(categoriaData);
     res.status(201).json({ categoriaGuardada });
 }
@@ -28,7 +28,7 @@ export const obtenerCategoriaPorId = async (req, res) => {
 
 export const editarCategoria = async (req, res) => {
     const { id } = req.params;
-    const categoriaData = req.body;
+    const categoriaData = req.validatedBody;
     const categoriaEditada = await editarCategoriaService(id, categoriaData);
     if (!categoriaEditada) return res.status(404).json({ message: "Categoría no encontrada" });
     res.status(200).json({ categoriaEditada });

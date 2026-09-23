@@ -47,7 +47,7 @@ export const obtenerInvestigacionPorId = async (req, res) => {
 
 export const editarInvestigacion = async (req, res) => {
     const { id } = req.params;
-    const investigacionData = req.body;
+    const investigacionData = req.validatedBody;
 
     const investigacionExistente = await obtenerInvestigacionPorIdService(id);
     if (!investigacionExistente) return res.status(404).json({ message: "Investigación no encontrada" });
