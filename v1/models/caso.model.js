@@ -1,0 +1,32 @@
+import mongoose, { Schema } from "mongoose";
+
+const sospechosoSchema = new Schema({
+    nombre: { type: String, required: true },
+    descripcion: { type: String, required: true },
+    esCulpable: { type: Boolean, required: true, default: false }
+});
+
+const evidenciaSchema = new Schema({
+    tipo: { type: String, required: true },
+    descripcion: { type: String, required: true },
+    contenido: { type: String, required: true }
+});
+
+const casoSchema = new Schema({
+    titulo: { type: String, required: true },
+    introduccion: { type: String, required: true },
+    categoria: { type: Schema.Types.ObjectId, ref: 'Categoria', required: true },
+    dificultad: { type: String, enum: ["facil", "medio", "dificil"], required: true },
+    ubicacion: { type: String, required: true },
+    imagen: { type: String, default: null },
+    sospechosos: { type: [sospechosoSchema], required: true },
+    evidencias: { type: [evidenciaSchema], required: true },
+    solucion: {
+        culpableId : { type: Schema.Types.ObjectId, required: true },
+        motivo: { type: String, required: true },
+        explicacionFinal: { type: String, required: true }
+    },
+    estado: { type: String, enum: ["borrador", "publicado"], default: "borrador" }
+});
+
+export default mongoose.model("Caso", casoSchema);
