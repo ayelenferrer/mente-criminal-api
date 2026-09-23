@@ -30,3 +30,16 @@ export const eliminarUsuarioService = async (id) => {
     const usuarioEliminado = await Usuario.findByIdAndDelete(id);
     return usuarioEliminado;
 }
+
+export const cambiarPlanService = async (id) => {
+    const usuario = await Usuario.findById(id);
+    if (!usuario) return null;
+
+    if (usuario.plan === "premium") {
+        return { error: "YA_ES_PREMIUM" };
+    }
+
+    usuario.plan = "premium";
+    await usuario.save();
+    return { usuario };
+}

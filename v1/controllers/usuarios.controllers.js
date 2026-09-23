@@ -1,9 +1,9 @@
-import {
-        guardarUsuarioService,
+import { guardarUsuarioService,
         obtenerUsuariosService,
         obtenerUsuarioPorEmailService,
         obtenerUsuarioPorIdService,
-        eliminarUsuarioService } 
+        eliminarUsuarioService,
+        cambiarPlanService } 
 from '../services/usuarios.services.js';
 
 export const guardarUsuario = async (req, res) => {
@@ -33,4 +33,21 @@ export const eliminarUsuario = async (req, res) => {
     const { id } = req.params;
     const usuarioEliminado = await eliminarUsuarioService(id);
     res.status(200).json({ usuarioEliminado });
+}
+
+export const cambiarPlan = async (req, res) => {
+    const { id } = req.params;
+
+    if (id !== req.usuario.id) {
+        return res.status(403).json({ message: "No podés cambiar el plan de otro usuario" });
+    }
+
+    const resultado = await cambiarPlanService(id);
+
+    if (!resultado) return res.status(404).json({ message: "Usuario no encontrado" });
+    if (resultado.error === "YA_ES_PREMIUM") {
+        return res.status(409).json({ message: "El usuario ya tiene plan premium" });
+    }
+
+    res.status(200).json({ usuario: resultado.usuario });
 }

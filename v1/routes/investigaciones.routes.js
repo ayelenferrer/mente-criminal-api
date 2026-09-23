@@ -1,12 +1,23 @@
 import express from 'express';
+import { validateBodyMiddleware } from '../middlewares/validateBody.middleware.js';
+import { validateQueryMiddleware } from '../middlewares/validateQuery.middleware.js';
+import { verificarToken } from '../middlewares/auth.middleware.js';
+import { crearInvestigacionSchema } from '../validators/investigaciones.validators.js';
+import { paginacionSchema } from '../validators/common.validators.js';
+import {
+    guardarInvestigacion,
+    obtenerInvestigaciones,
+    obtenerInvestigacionPorId,
+    editarInvestigacion,
+    eliminarInvestigacion
+} from '../controllers/investigaciones.controllers.js';
+
 const router = express.Router({ mergeParams: true });
 
-router.get('/', (req, res) => res.send('GET /investigaciones'));
-router.get('/:id', (req, res) => res.send('GET /investigaciones/:id'));
-router.post('/', (req, res) => res.send('POST /investigaciones'));
-router.patch('/:id', (req, res) => res.send('PATCH /investigaciones/:id'));
-router.post('/:id/pista', (req, res) => res.send('POST /investigaciones/:id/pista'));
-router.patch('/:id/veredicto', (req, res) => res.send('PATCH /investigaciones/:id/veredicto'));
-router.delete('/:id', (req, res) => res.send('DELETE /investigaciones/:id'));
+router.get('/', verificarToken, validateQueryMiddleware(paginacionSchema), obtenerInvestigaciones);
+router.get('/:id', verificarToken, obtenerInvestigacionPorId);
+router.post('/', verificarToken, validateBodyMiddleware(crearInvestigacionSchema), guardarInvestigacion);
+router.patch('/:id', verificarToken, editarInvestigacion);
+router.delete('/:id', verificarToken, eliminarInvestigacion);
 
 export default router;

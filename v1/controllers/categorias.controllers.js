@@ -5,6 +5,7 @@ import {
         editarCategoriaService,
         eliminarCategoriaService
 } from "../services/categorias.services.js";
+import Caso from '../models/caso.model.js';
 
 export const guardarCategoria = async (req, res) => {
     const categoriaData = req.body;
@@ -13,8 +14,9 @@ export const guardarCategoria = async (req, res) => {
 }
 
 export const obtenerCategorias = async (req, res) => {
-    const categorias = await obtenerCategoriasService();
-    res.status(200).json({ categorias });
+    const { page = 1, limit = 10 } = req.query;
+    const resultado = await obtenerCategoriasService(Number(page), Number(limit));
+    res.status(200).json(resultado);
 }
 
 export const obtenerCategoriaPorId = async (req, res) => {
@@ -33,11 +35,16 @@ export const editarCategoria = async (req, res) => {
 }
 
 export const eliminarCategoria = async (req, res) => {
-
-    // Bloquear el borrado si hay casos asociados a esta categoria
-
     const { id } = req.params;
+
+    const categoriaExistente = await obtenerCategoriaPorIdService(id);
+    if (!categoriaExistente) return res.status(404).json({ message: "Categoría no encontrada" });
+
+    const casosAsociados = await Caso.countDocuments({ categoria: id });
+    if (casosAsociados > 0) {
+        return res.status(409).json({ message: `No se puede eliminar: hay ${casosAsociados} caso(s) asociado(s) a esta categoría` });
+    }
+
     const categoriaEliminada = await eliminarCategoriaService(id);
-    if (!categoriaEliminada) return res.status(404).json({ message: "Categoría no encontrada" });
     res.status(200).json({ categoriaEliminada });
 }

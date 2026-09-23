@@ -6,9 +6,20 @@ export const guardarCategoriaService = async (categoriaData) => {
     return categoriaNueva;
 }
 
-export const obtenerCategoriasService = async () => {
-    const categorias = await Categoria.find();
-    return categorias;
+export const obtenerCategoriasService = async (page = 1, limit = 10) => {
+    const skip = (page - 1) * limit;
+
+    const [categorias, total] = await Promise.all([
+        Categoria.find().skip(skip).limit(limit),
+        Categoria.countDocuments()
+    ]);
+
+    return {
+        categorias,
+        total,
+        page: Number(page),
+        totalPages: Math.ceil(total / limit)
+    };
 }
 
 export const obtenerCategoriaPorIdService = async (id) => {

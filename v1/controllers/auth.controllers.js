@@ -18,10 +18,10 @@ export const login = async (req, res) => {
     }
 
     const token = jwt.sign(
-        { id: userFound._id, email: userFound.email, rol: userFound.rol },
-        process.env.JWT_SECRET,
-        { expiresIn: "1h" }
-    );
+    { id: userFound._id, email, rol: userFound.rol },
+    process.env.JWT_SECRET,
+    { expiresIn: "1h" }
+);
     res.json({ message: "Login exitoso", token });
 }
 
@@ -39,6 +39,14 @@ export const register = async (req, res) => {
         hashedPassword
     };
 
+    const usuarioGuardado = await guardarUsuarioService(newUser);
+
+const token = jwt.sign(
+    { id: usuarioGuardado._id, email, rol: usuarioGuardado.rol },
+    process.env.JWT_SECRET,
+    { expiresIn: "1h" }
+);
+
     const usuarioCreado = await guardarUsuarioService(newUser);
 
     const token = jwt.sign(
@@ -46,5 +54,6 @@ export const register = async (req, res) => {
         process.env.JWT_SECRET,
         { expiresIn: "1h" }
     );
+
     res.status(201).json({ message: "Usuario registrado exitosamente", token });
 } 
