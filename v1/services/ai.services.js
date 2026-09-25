@@ -2,6 +2,25 @@ import { Groq } from 'groq-sdk';
 
 const groq = new Groq();
 
+export const groqService = async (prompt) => {
+    const chatCompletion = await groq.chat.completions.create({
+        messages: [{ role: "user", content: prompt }],
+        model: "openai/gpt-oss-120b",
+        temperature: 1,
+        max_completion_tokens: 2048,
+        top_p: 1,
+        stream: true,
+        reasoning_effort: "medium",
+        stop: null
+    });
+
+    let result = '';
+    for await (const chunk of chatCompletion) {
+        result += chunk.choices[0]?.delta?.content || '';
+    }
+    return result;
+}
+
 export const generarCasoConIAService = async (categoriaNombre, dificultad, tema) => {
     const prompt = `Generá un caso de investigación policial para un juego estilo "Mente Criminal" con estas características:
 - Categoría: ${categoriaNombre}
