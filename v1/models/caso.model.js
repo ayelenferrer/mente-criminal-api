@@ -21,6 +21,14 @@ const casoSchema = new Schema({
     imagen: { type: String, default: null },
     sospechosos: { type: [sospechosoSchema], required: true },
     evidencias: { type: [evidenciaSchema], required: true },
+    pistas: {
+        type: [String],
+        validate: {
+            validator: (array) => array.length <= 5,
+            message: "No se pueden agregar más de 5 pistas por caso"
+        },
+        default: []
+    },
     solucion: {
         culpableId : { type: Schema.Types.ObjectId, required: true },
         motivo: { type: String, required: true },

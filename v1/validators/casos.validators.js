@@ -86,6 +86,11 @@ export const agregarCasoSchema = joi.object({
         'array.min': 'Debe haber al menos {#limit} evidencia',
         'any.required': 'Las evidencias son obligatorias'
     }),
+    pistas: joi.array().items(
+        joi.string().min(5).max(300)
+    ).max(5).optional().messages({
+        'array.max': 'No puede haber más de {#limit} pistas'
+    }),
     solucion: joi.object({
         motivo: joi.string().min(10).max(500).required().messages({
             'string.min': 'El motivo de la solución debe tener al menos {#limit} caracteres',
@@ -137,6 +142,11 @@ export const editarCasoSchema = joi.object({
         }),
     evidencias: joi.array().items(evidenciaSchema).min(1).messages({
         'array.min': 'Debe haber al menos {#limit} evidencia'
+    }),
+    pistas: joi.array().items(
+        joi.string().min(5).max(300)
+    ).max(5).optional().messages({
+        'array.max': 'No puede haber más de {#limit} pistas'
     }),
     solucion: joi.object({
         motivo: joi.string().min(10).max(500).messages({

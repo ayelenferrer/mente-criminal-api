@@ -7,3 +7,33 @@ export const crearInvestigacionSchema = joi.object({
         'any.required': 'El caso es obligatorio'
     })
 });
+
+export const analizarHipotesisSchema = joi.object({
+    hipotesis: joi.string().min(10).max(1000).required().messages({
+        'string.min': 'La hipótesis debe tener al menos {#limit} caracteres',
+        'string.max': 'La hipótesis no puede tener más de {#limit} caracteres',
+        'any.required': 'La hipótesis es obligatoria'
+    })
+});
+
+export const presentarVeredictoSchema = joi.object({
+    sospechosoElegido: joi.string().hex().length(24).required().messages({
+        'string.hex': 'El sospechoso elegido debe ser un id válido',
+        'string.length': 'El sospechoso elegido debe ser un id válido',
+        'any.required': 'Debés elegir un sospechoso'
+    }),
+    justificacion: joi.string().min(20).max(1000).required().messages({
+        'string.min': 'La justificación debe tener al menos {#limit} caracteres',
+        'string.max': 'La justificación no puede tener más de {#limit} caracteres',
+        'any.required': 'La justificación es obligatoria'
+    }),
+    evidenciasMarcadas: joi.array().items(
+        joi.string().hex().length(24).messages({
+            'string.hex': 'Cada evidencia marcada debe ser un id válido',
+            'string.length': 'Cada evidencia marcada debe ser un id válido'
+        })
+    ).min(1).required().messages({
+        'array.min': 'Debés marcar al menos {#limit} evidencia relevante',
+        'any.required': 'Las evidencias marcadas son obligatorias'
+    })
+});
