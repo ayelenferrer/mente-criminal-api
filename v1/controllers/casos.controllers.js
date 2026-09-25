@@ -7,6 +7,8 @@ import {
     eliminarCasoService,
     sanitizarCasoParaJugador
 } from '../services/casos.services.js';
+import { generarCasoConIAService } from '../services/ai.services.js';
+import Categoria from '../models/categoria.model.js';
 
 export const guardarCaso = async (req, res) => {
     const casoData = req.validatedBody;
@@ -54,4 +56,30 @@ export const eliminarCaso = async (req, res) => {
     const casoEliminado = await eliminarCasoService(id);
     if (!casoEliminado) return res.status(404).json({ message: "Caso no encontrado" });
     res.status(200).json({ casoEliminado });
+}
+
+export const generarCasoConIA = async (req, res) => {
+    const { categoria: categoriaId, dificultad, tema } = req.validatedBody;
+
+    const categoriaEncontrada = await Categoria.findById(categoriaId);
+    if (!categoriaEncontrada) {
+        return res.status(404).json({ message: "La categoría indicada no existe" });
+    }
+
+    let casoGeneradoIA;
+    try {
+        casoGeneradoIA = await generarCasoConIAService(categoriaEncontrada.nombre, dificultad, tema);
+    } catch (error) {
+        console.error("Error al generar caso con IA:", error);
+        return res.status(503).json({ message: "El servicio de IA no está disponible en este momento. Intentá crear el caso manualmente." });
+    }
+
+    const casoData = {
+        ...casoGeneradoIA,
+        categoria: categoriaId,
+        dificultad
+    };
+
+    const casoGuardado = await guardarCasoService(casoData);
+    res.status(201).json({ casoGuardado });
 }
