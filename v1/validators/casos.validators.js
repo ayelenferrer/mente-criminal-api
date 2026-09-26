@@ -88,7 +88,7 @@ export const agregarCasoSchema = joi.object({
     }),
     pistas: joi.array().items(
         joi.string().min(5).max(300)
-    ).max(5).optional().messages({
+    ).max(3).optional().messages({
         'array.max': 'No puede haber más de {#limit} pistas'
     }),
     solucion: joi.object({
@@ -145,7 +145,7 @@ export const editarCasoSchema = joi.object({
     }),
     pistas: joi.array().items(
         joi.string().min(5).max(300)
-    ).max(5).optional().messages({
+    ).max(3).optional().messages({
         'array.max': 'No puede haber más de {#limit} pistas'
     }),
     solucion: joi.object({

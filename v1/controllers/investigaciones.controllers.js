@@ -45,7 +45,7 @@ export const obtenerInvestigacionPorId = async (req, res) => {
     res.status(200).json({ investigacion });
 }
 
-export const editarInvestigacion = async (req, res) => {
+/*export const editarInvestigacion = async (req, res) => {
     const { id } = req.params;
     const investigacionData = req.validatedBody;
 
@@ -57,6 +57,55 @@ export const editarInvestigacion = async (req, res) => {
 
     const investigacionEditada = await editarInvestigacionService(id, investigacionData);
     res.status(200).json({ investigacionEditada });
+}*/
+
+export const usarPista = async (req, res) => {
+    const { id } = req.params;
+    const usuarioId = req.usuario.id;
+
+    const resultado = await usarPistaService(id, usuarioId);
+
+    if (resultado.error === "INVESTIGACION_NO_ENCONTRADA") return res.status(404).json({ message: "Investigación no encontrada" });
+    if (resultado.error === "SIN_ACCESO") return res.status(403).json({ message: "No tenés acceso a esta investigación" });
+    if (resultado.error === "INVESTIGACION_CERRADA") return res.status(400).json({ message: "Esta investigación ya está resuelta" });
+    if (resultado.error === "LIMITE_PISTAS_ALCANZADO") return res.status(403).json({ message: "Ya usaste el máximo de 3 pistas para esta investigación" });
+    if (resultado.error === "CASO_NO_ENCONTRADO") return res.status(404).json({ message: "El caso asociado no existe" });
+    if (resultado.error === "SIN_PISTAS_DISPONIBLES") return res.status(404).json({ message: "No hay más pistas disponibles para este caso" });
+
+    res.status(200).json(resultado);
+}
+
+export const analizarHipotesis = async (req, res) => {
+    const { id } = req.params;
+    const { hipotesis } = req.validatedBody;
+    const usuarioId = req.usuario.id;
+
+    const resultado = await analizarHipotesisService(id, usuarioId, hipotesis);
+
+    if (resultado.error === "INVESTIGACION_NO_ENCONTRADA") return res.status(404).json({ message: "Investigación no encontrada" });
+    if (resultado.error === "SIN_ACCESO") return res.status(403).json({ message: "No tenés acceso a esta investigación" });
+    if (resultado.error === "INVESTIGACION_CERRADA") return res.status(400).json({ message: "Esta investigación ya está resuelta" });
+    if (resultado.error === "YA_ANALIZADO") return res.status(409).json({ message: "Ya usaste tu análisis de hipótesis para esta investigación" });
+    if (resultado.error === "CASO_NO_ENCONTRADO") return res.status(404).json({ message: "El caso asociado no existe" });
+    if (resultado.error === "IA_NO_DISPONIBLE") return res.status(503).json({ message: "El servicio de IA no está disponible en este momento. Podés seguir investigando y presentar tu veredicto cuando quieras." });
+
+    res.status(200).json(resultado);
+}
+
+export const presentarVeredicto = async (req, res) => {
+    const { id } = req.params;
+    const veredictoData = req.validatedBody;
+    const usuarioId = req.usuario.id;
+
+    const resultado = await presentarVeredictoService(id, usuarioId, veredictoData);
+
+    if (resultado.error === "INVESTIGACION_NO_ENCONTRADA") return res.status(404).json({ message: "Investigación no encontrada" });
+    if (resultado.error === "SIN_ACCESO") return res.status(403).json({ message: "No tenés acceso a esta investigación" });
+    if (resultado.error === "INVESTIGACION_CERRADA") return res.status(400).json({ message: "Esta investigación ya está resuelta" });
+    if (resultado.error === "CASO_NO_ENCONTRADO") return res.status(404).json({ message: "El caso asociado no existe" });
+    if (resultado.error === "SOSPECHOSO_INVALIDO") return res.status(400).json({ message: "El sospechoso elegido no pertenece a este caso" });
+
+    res.status(200).json(resultado);
 }
 
 export const eliminarInvestigacion = async (req, res) => {

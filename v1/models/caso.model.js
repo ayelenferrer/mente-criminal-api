@@ -24,8 +24,8 @@ const casoSchema = new Schema({
     pistas: {
         type: [String],
         validate: {
-            validator: (array) => array.length <= 5,
-            message: "No se pueden agregar más de 5 pistas por caso"
+            validator: (array) => array.length <= 3,
+            message: "No se pueden agregar más de 3 pistas por caso"
         },
         default: []
     },
