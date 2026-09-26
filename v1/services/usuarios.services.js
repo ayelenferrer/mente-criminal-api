@@ -43,3 +43,13 @@ export const cambiarPlanService = async (id) => {
     await usuario.save();
     return { usuario };
 }
+
+export const confirmarCuentaService = async (id) => {
+    const usuario = await Usuario.findById(id);
+    if (!usuario) return { error: "USUARIO_NO_ENCONTRADO" };
+    if (usuario.cuentaConfirmada) return { error: "YA_CONFIRMADA" };
+
+    usuario.cuentaConfirmada = true;
+    await usuario.save();
+    return { usuario }
+}

@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
-import { obtenerUsuarioPorEmailService, guardarUsuarioService } from "../services/usuarios.services.js";
+import { obtenerUsuarioPorEmailService, guardarUsuarioService, confirmarCuentaService } from "../services/usuarios.services.js";
+import { enviarEmailConfirmacionService } from "../services/email.services.js";
 
 
 export const login = async (req, res) => {
@@ -16,12 +17,15 @@ export const login = async (req, res) => {
     if (!valid) {
         return res.status(401).json({ message: "Email y/o contraseña incorrectos" });
     }
+    if (!userFound.cuentaConfirmada) {
+        return res.status(403).json({ message: "Tenés que confirmar tu cuenta desde el email que te enviamos antes de poder ingresar" });
+    }
 
     const token = jwt.sign(
-    { id: userFound._id, email, rol: userFound.rol },
-    process.env.JWT_SECRET,
-    { expiresIn: "1h" }
-);
+        { id: userFound._id, email, rol: userFound.rol },
+        process.env.JWT_SECRET,
+        { expiresIn: "1h" }
+    );
     res.json({ message: "Login exitoso", token });
 }
 
@@ -37,10 +41,44 @@ export const register = async (req, res) => {
 
     const usuarioCreado = await guardarUsuarioService(newUser);
 
-    const token = jwt.sign(
-        { id: usuarioCreado._id, email: usuarioCreado.email, rol: usuarioCreado.rol },
+    const tokenConfirmacion = jwt.sign(
+        { id: usuarioCreado._id, proposito: "confirmacion" },
         process.env.JWT_SECRET,
-        { expiresIn: "1h" }
+        { expiresIn: "1d" }
     );
-    res.status(201).json({ message: "Usuario registrado exitosamente", token });
+
+    try {
+        await enviarEmailConfirmacionService(usuarioCreado.email, usuarioCreado.nombre, tokenConfirmacion);
+    } catch (error) {
+        console.error("Error al enviar el mail de confirmación:", error);
+    }
+
+    res.status(201).json({ message: "Usuario registrado exitosamente. Revisá tu email para confirmar la cuenta antes de iniciar sesión." });
 }
+
+export const confirmarCuenta = async (req, res) => {
+    const { token } = req.params;
+
+    let payload;
+    try {
+        payload = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (error) {
+        return res.status(400).json({ message: "El link de confirmación es inválido o expiró" });
+    }
+
+    if (payload.proposito !== "confirmacion") {
+        return res.status(400).json({ message: "El link de confirmación es inválido" });
+    }
+
+    const resultado = await confirmarCuentaService(payload.id);
+
+    if (resultado.error === "USUARIO_NO_ENCONTRADO") {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+    }
+    if (resultado.error === "YA_CONFIRMADA") {
+        return res.status(200).json({ message: "Tu cuenta ya estaba confirmada" });
+    }
+
+    res.status(200).json({ message: "¡Cuenta confirmada! Ya podés iniciar sesión" });
+}
+
