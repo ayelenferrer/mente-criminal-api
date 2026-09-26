@@ -2,7 +2,9 @@ import {
     guardarInvestigacionService,
     obtenerInvestigacionesService,
     obtenerInvestigacionPorIdService,
-    editarInvestigacionService,
+    usarPistaService,
+    analizarHipotesisService,
+    presentarVeredictoService,
     eliminarInvestigacionService
 } from '../services/investigaciones.services.js';
 
