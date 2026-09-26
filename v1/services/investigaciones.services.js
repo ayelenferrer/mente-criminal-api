@@ -1,8 +1,12 @@
 import Investigacion from '../models/investigacion.model.js';
 import Usuario from '../models/usuario.model.js';
 import Caso from '../models/caso.model.js';
+import { analizarHipotesisIAService } from './ai.services.js';
 
 const LIMITE_PLUS = 4;
+const MAX_PISTAS = 3;
+const PUNTAJE_BASE = 100;
+const PENALIZACION_PISTA = 10;
 
 export const guardarInvestigacionService = async (investigacionData) => {
     const { usuario: usuarioId, caso: casoId } = investigacionData;
@@ -55,12 +59,93 @@ export const obtenerInvestigacionPorIdService = async (id) => {
     return investigacion;
 }
 
-export const editarInvestigacionService = async (id, investigacionData) => {
+/*export const editarInvestigacionService = async (id, investigacionData) => {
     const investigacionEditada = await Investigacion.findByIdAndUpdate(id, investigacionData, { new: true });
     return investigacionEditada;
-}
+}*/
 
 export const eliminarInvestigacionService = async (id) => {
     const investigacionEliminada = await Investigacion.findByIdAndDelete(id);
     return investigacionEliminada;
+}
+
+export const usarPistaService = async (investigacionId, usuarioId) => {
+    const investigacion = await Investigacion.findById(investigacionId);
+    if (!investigacion) return { error: "INVESTIGACION_NO_ENCONTRADA" };
+    if (investigacion.usuario.toString() !== usuarioId) return { error: "SIN_ACCESO" };
+    if (investigacion.estado !== "en_curso") return { error: "INVESTIGACION_CERRADA" };
+    if (investigacion.pistasUsadas.length >= MAX_PISTAS) return { error: "LIMITE_PISTAS_ALCANZADO" };
+
+    const caso = await Caso.findById(investigacion.caso);
+    if (!caso) return { error: "CASO_NO_ENCONTRADO" };
+
+    const siguienteIndice = investigacion.pistasUsadas.length;
+    if (siguienteIndice >= caso.pistas.length) return { error: "SIN_PISTAS_DISPONIBLES" };
+
+    const pista = caso.pistas[siguienteIndice];
+    investigacion.pistasUsadas.push(pista);
+    await investigacion.save();
+
+    return { pista, pistasUsadas: investigacion.pistasUsadas };
+}
+
+export const analizarHipotesisService = async (investigacionId, usuarioId, hipotesis) => {
+    const investigacion = await Investigacion.findById(investigacionId);
+    if (!investigacion) return { error: "INVESTIGACION_NO_ENCONTRADA" };
+    if (investigacion.usuario.toString() !== usuarioId) return { error: "SIN_ACCESO" };
+    if (investigacion.estado !== "en_curso") return { error: "INVESTIGACION_CERRADA" };
+    if (investigacion.analisisHipotesis.yaAnalizado) return { error: "YA_ANALIZADO" };
+
+    const caso = await Caso.findById(investigacion.caso);
+    if (!caso) return { error: "CASO_NO_ENCONTRADO" };
+
+    let resultadoIA;
+    try {
+        resultadoIA = await analizarHipotesisIAService(caso, hipotesis);
+    } catch (error) {
+        console.error("Error al analizar hipótesis con IA:", error);
+        return { error: "IA_NO_DISPONIBLE" };
+    }
+
+    investigacion.analisisHipotesis = {
+        hipotesis,
+        resultadoIA: JSON.stringify(resultadoIA),
+        yaAnalizado: true
+    };
+    await investigacion.save();
+
+    return { analisisHipotesis: investigacion.analisisHipotesis, feedback: resultadoIA };
+}
+
+export const presentarVeredictoService = async (investigacionId, usuarioId, veredictoData) => {
+    const investigacion = await Investigacion.findById(investigacionId);
+    if (!investigacion) return { error: "INVESTIGACION_NO_ENCONTRADA" };
+    if (investigacion.usuario.toString() !== usuarioId) return { error: "SIN_ACCESO" };
+    if (investigacion.estado !== "en_curso") return { error: "INVESTIGACION_CERRADA" };
+
+    const caso = await Caso.findById(investigacion.caso);
+    if (!caso) return { error: "CASO_NO_ENCONTRADO" };
+
+    const { sospechosoElegido, justificacion, evidenciasMarcadas } = veredictoData;
+
+    const sospechosoValido = caso.sospechosos.some(s => s._id.toString() === sospechosoElegido);
+    if (!sospechosoValido) return { error: "SOSPECHOSO_INVALIDO" };
+
+    const esCorrecto = caso.solucion.culpableId.toString() === sospechosoElegido;
+
+    let puntaje = 0;
+    if (esCorrecto) {
+        puntaje = PUNTAJE_BASE - investigacion.pistasUsadas.length * PENALIZACION_PISTA;
+    }
+
+    investigacion.veredicto = { sospechosoElegido, justificacion, evidenciasMarcadas };
+    investigacion.puntaje = puntaje;
+    investigacion.estado = esCorrecto ? "resuelto_correcto" : "resuelto_incorrecto";
+    await investigacion.save();
+
+    return {
+        investigacion,
+        esCorrecto,
+        solucion: { motivo: caso.solucion.motivo, explicacionFinal: caso.solucion.explicacionFinal }
+    };
 }
