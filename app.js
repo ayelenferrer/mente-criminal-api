@@ -10,22 +10,26 @@ connectDB();
 const app = express();
 app.use(cors());
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-app.get("/", (req, res)=> {
-    res.send("Nueva respuesta desde el servidor");
-})
-
-app.use('/v1', v1Router);
-
-app.use(errorMiddleware);
-
 const limiter = rateLimit ({
     windowMs: 1 * 60 * 1000 , // 1 minuto 
-    max: 10 , // máximo 10 requests por IP 
+    max: 50 , // máximo 10 requests por IP 
     message: 'Demasiadas solicitudes desde esta IP, intenta más tarde', 
 });
 app. use( limiter );
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.get("/", (req, res) => {
+    res.json({ message: "Mente Criminal API", version: "v1" });
+});
+
+app.use('/v1', v1Router);
+
+app.use((req, res) => {
+    res.status(404).json({ message: "Endpoint no encontrado" });
+});
+
+app.use(errorMiddleware);
 
 export default app;
