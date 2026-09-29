@@ -55,6 +55,7 @@ export const eliminarCasoService = async (id) => {
 export const sanitizarCasoParaJugador = (caso) => {
     const casoObj = caso.toObject();
     delete casoObj.solucion;
+    delete casoObj.pistas;
     casoObj.sospechosos = casoObj.sospechosos.map(({ esCulpable, ...resto }) => resto);
     return casoObj;
 }

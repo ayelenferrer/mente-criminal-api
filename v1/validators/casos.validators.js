@@ -1,4 +1,5 @@
 import joi from "joi";
+import { paginacionSchema } from './common.validators.js';
 
 const sospechosoSchema = joi.object({
     nombre: joi.string().min(2).max(80).required().messages({
@@ -57,7 +58,9 @@ export const agregarCasoSchema = joi.object({
         'string.max': 'La introducción no puede tener más de {#limit} caracteres',
         'any.required': 'La introducción es obligatoria'
     }),
-    categoria: joi.string().required().messages({
+    categoria: joi.string().hex().length(24).required().messages({
+        'string.hex': 'La categoría debe ser un id válido',
+        'string.length': 'La categoría debe ser un id válido',
         'any.required': 'La categoría es obligatoria'
     }),
     dificultad: joi.string().valid("facil", "medio", "dificil").required().messages({
@@ -116,8 +119,9 @@ export const editarCasoSchema = joi.object({
         'string.min': 'La introducción debe tener al menos {#limit} caracteres',
         'string.max': 'La introducción no puede tener más de {#limit} caracteres'
     }),
-    categoria: joi.string().required().messages({
-        'any.required': 'La categoría es obligatoria'
+    categoria: joi.string().hex().length(24).messages({
+        'string.hex': 'La categoría debe ser un id válido',
+        'string.length': 'La categoría debe ser un id válido'
     }),
     dificultad: joi.string().valid("facil", "medio", "dificil").messages({
         'any.only': 'La dificultad debe ser facil, medio o dificil'
@@ -153,7 +157,7 @@ export const editarCasoSchema = joi.object({
             'string.min': 'El motivo debe tener al menos {#limit} caracteres',
             'string.max': 'El motivo no puede tener más de {#limit} caracteres'
         }),
-        explicacionFinal: joi.string().min(20).max(1000).messages({
+        explicacionFinal: joi.string().min(20).max(2000).messages({
             'string.min': 'La explicación final debe tener al menos {#limit} caracteres',
             'string.max': 'La explicación final no puede tener más de {#limit} caracteres'
         })
@@ -162,3 +166,13 @@ export const editarCasoSchema = joi.object({
     'object.min': 'Debe proporcionar al menos un campo para actualizar'
 
 });
+
+export const filtrosCasosSchema = paginacionSchema.keys({
+    categoria: joi.string().hex().length(24).messages({
+        'string.hex': 'La categoría debe ser un id válido',
+        'string.length': 'La categoría debe ser un id válido'
+    }),
+    dificultad: joi.string().valid("facil", "medio", "dificil").messages({
+        'any.only': 'La dificultad debe ser facil, medio o dificil'
+    })
+}).unknown(false);

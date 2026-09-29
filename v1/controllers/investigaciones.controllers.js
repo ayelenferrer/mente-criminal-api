@@ -20,8 +20,8 @@ export const guardarInvestigacion = async (req, res) => {
     if (resultado.error === "CASO_NO_PUBLICADO") {
         return res.status(400).json({ message: "No se puede investigar un caso que no está publicado" });
     }
-    if (resultado.error === "LIMITE_ALCANZADO") {
-        return res.status(403).json({ message: "Alcanzaste el límite de 4 investigaciones en curso para el plan plus. Mejorá a premium para continuar." });
+        if (resultado.error === "LIMITE_ALCANZADO") {
+        return res.status(403).json({ message: "Alcanzaste el límite de 4 investigaciones del plan plus. Mejorá a premium para continuar." });
     }
 
     res.status(201).json({ investigacionGuardada: resultado.investigacion });

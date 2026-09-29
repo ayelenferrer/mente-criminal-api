@@ -2,8 +2,7 @@ import express from 'express';
 import { validateBodyMiddleware } from '../middlewares/validateBody.middleware.js';
 import { validateQueryMiddleware } from '../middlewares/validateQuery.middleware.js';
 import { verificarToken } from '../middlewares/auth.middleware.js';
-import { crearInvestigacionSchema, analizarHipotesisSchema, presentarVeredictoSchema } from '../validators/investigaciones.validators.js';
-import { paginacionSchema } from '../validators/common.validators.js';
+import { crearInvestigacionSchema, analizarHipotesisSchema, presentarVeredictoSchema, filtrosInvestigacionesSchema } from '../validators/investigaciones.validators.js';
 import {
     guardarInvestigacion,
     obtenerInvestigaciones,
@@ -16,7 +15,7 @@ import {
 
 const router = express.Router({ mergeParams: true });
 
-router.get('/', verificarToken, validateQueryMiddleware(paginacionSchema), obtenerInvestigaciones);
+router.get('/', verificarToken, validateQueryMiddleware(filtrosInvestigacionesSchema), obtenerInvestigaciones);
 router.get('/:id', verificarToken, obtenerInvestigacionPorId);
 router.post('/', verificarToken, validateBodyMiddleware(crearInvestigacionSchema), guardarInvestigacion);
 router.post('/:id/pistas', verificarToken, usarPista);

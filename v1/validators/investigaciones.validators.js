@@ -1,4 +1,5 @@
 import joi from "joi";
+import { paginacionSchema } from './common.validators.js';
 
 export const crearInvestigacionSchema = joi.object({
     caso: joi.string().hex().length(24).required().messages({
@@ -37,3 +38,9 @@ export const presentarVeredictoSchema = joi.object({
         'any.required': 'Las evidencias marcadas son obligatorias'
     })
 });
+
+export const filtrosInvestigacionesSchema = paginacionSchema.keys({
+    estado: joi.string().valid("en_curso", "resuelto_correcto", "resuelto_incorrecto").messages({
+        'any.only': 'El estado debe ser en_curso, resuelto_correcto o resuelto_incorrecto'
+    })
+}).unknown(false);

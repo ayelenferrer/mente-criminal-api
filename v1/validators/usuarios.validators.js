@@ -31,4 +31,11 @@ export const loginUsuarioSchema = joi.object({
         'string.pattern.base': 'La contraseña debe tener al menos una letra y un número',
         'any.required': 'La contraseña es obligatoria'
     })
-})
+});
+
+export const reenviarConfirmacionSchema = joi.object({
+    email: joi.string().email().required().messages({
+        'string.email': 'El email debe tener un formato válido',
+        'any.required': 'El email es obligatorio'
+    })
+});
