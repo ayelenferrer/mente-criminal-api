@@ -35,7 +35,7 @@ export const guardarInvestigacionService = async (investigacionData) => {
 
 export const obtenerInvestigacionesService = async (usuarioId, page = 1, limit = 10, estado) => {
     const skip = (page - 1) * limit;
-    const filtro = { usuario: usuarioId };
+    const filtro = { usuario: usuarioId, eliminada: { $ne: true } };
 
     if (estado) {
         filtro.estado = estado;
@@ -55,7 +55,7 @@ export const obtenerInvestigacionesService = async (usuarioId, page = 1, limit =
 }
 
 export const obtenerInvestigacionPorIdService = async (id) => {
-    const investigacion = await Investigacion.findById(id);
+    const investigacion = await Investigacion.findOne({ _id: id, eliminada: { $ne: true } });
     return investigacion;
 }
 
@@ -65,12 +65,16 @@ export const obtenerInvestigacionPorIdService = async (id) => {
 }*/
 
 export const eliminarInvestigacionService = async (id) => {
-    const investigacionEliminada = await Investigacion.findByIdAndDelete(id);
+    const investigacionEliminada = await Investigacion.findByIdAndUpdate(
+        id,
+        { eliminada: true },
+        { new: true }
+    );
     return investigacionEliminada;
 }
 
 export const usarPistaService = async (investigacionId, usuarioId) => {
-    const investigacion = await Investigacion.findById(investigacionId);
+    const investigacion = await Investigacion.findOne({ _id: investigacionId, eliminada: { $ne: true } });
     if (!investigacion) return { error: "INVESTIGACION_NO_ENCONTRADA" };
     if (investigacion.usuario.toString() !== usuarioId) return { error: "SIN_ACCESO" };
     if (investigacion.estado !== "en_curso") return { error: "INVESTIGACION_CERRADA" };
@@ -90,7 +94,7 @@ export const usarPistaService = async (investigacionId, usuarioId) => {
 }
 
 export const analizarHipotesisService = async (investigacionId, usuarioId, hipotesis) => {
-    const investigacion = await Investigacion.findById(investigacionId);
+    const investigacion = await Investigacion.findOne({ _id: investigacionId, eliminada: { $ne: true } });
     if (!investigacion) return { error: "INVESTIGACION_NO_ENCONTRADA" };
     if (investigacion.usuario.toString() !== usuarioId) return { error: "SIN_ACCESO" };
     if (investigacion.estado !== "en_curso") return { error: "INVESTIGACION_CERRADA" };
@@ -118,7 +122,7 @@ export const analizarHipotesisService = async (investigacionId, usuarioId, hipot
 }
 
 export const presentarVeredictoService = async (investigacionId, usuarioId, veredictoData) => {
-    const investigacion = await Investigacion.findById(investigacionId);
+    const investigacion = await Investigacion.findOne({ _id: investigacionId, eliminada: { $ne: true } });
     if (!investigacion) return { error: "INVESTIGACION_NO_ENCONTRADA" };
     if (investigacion.usuario.toString() !== usuarioId) return { error: "SIN_ACCESO" };
     if (investigacion.estado !== "en_curso") return { error: "INVESTIGACION_CERRADA" };

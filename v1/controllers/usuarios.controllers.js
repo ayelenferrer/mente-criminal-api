@@ -49,5 +49,6 @@ export const cambiarPlan = async (req, res) => {
         return res.status(409).json({ message: "El usuario ya tiene plan premium" });
     }
 
-    res.status(200).json({ usuario: resultado.usuario });
+    const { _id, nombre, email, plan } = resultado.usuario;
+    res.status(200).json({ usuario: { id: _id, nombre, email, plan } });
 }

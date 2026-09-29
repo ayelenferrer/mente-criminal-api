@@ -1,9 +1,16 @@
 import { Groq } from 'groq-sdk';
 
-const groq = new Groq();
+let groqClient = null;
+
+const getGroqClient = () => {
+    if (!groqClient) {
+        groqClient = new Groq();
+    }
+    return groqClient;
+}
 
 export const groqService = async (prompt) => {
-    const chatCompletion = await groq.chat.completions.create({
+    const chatCompletion = await getGroqClient().chat.completions.create({
         messages: [{ role: "user", content: prompt }],
         model: "openai/gpt-oss-120b",
         temperature: 1,
@@ -54,7 +61,7 @@ Reglas obligatorias:
 - Debe haber exactamente 3 pistas, ordenadas de más sutil a más reveladora.
 - Todo el contenido en español.`;
 
-    const chatCompletion = await groq.chat.completions.create({
+    const chatCompletion = await getGroqClient().chat.completions.create({
         messages: [{ role: "user", content: prompt }],
         model: "openai/gpt-oss-120b",
         temperature: 0.8,
@@ -91,7 +98,7 @@ Evaluá qué tan coherente es la hipótesis con las evidencias disponibles, sin 
   "comentario": "string de 2 a 3 oraciones con feedback orientativo, sin revelar la solución"
 }`;
 
-    const chatCompletion = await groq.chat.completions.create({
+    const chatCompletion = await getGroqClient().chat.completions.create({
         messages: [{ role: "user", content: prompt }],
         model: "openai/gpt-oss-120b",
         temperature: 0.7,

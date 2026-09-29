@@ -3,6 +3,13 @@ import bcrypt from "bcryptjs";
 import { obtenerUsuarioPorEmailService, guardarUsuarioService, confirmarCuentaService } from "../services/usuarios.services.js";
 import { enviarEmailConfirmacionService } from "../services/email.services.js";
 
+const generarTokenConfirmacion = (usuarioId) => {
+    return jwt.sign(
+        { id: usuarioId, proposito: "confirmacion" },
+        process.env.JWT_SECRET,
+        { expiresIn: "1d" }
+    );
+}
 
 export const login = async (req, res) => {
     const { email, password } = req.validatedBody;
@@ -41,11 +48,7 @@ export const register = async (req, res) => {
 
     const usuarioCreado = await guardarUsuarioService(newUser);
 
-    const tokenConfirmacion = jwt.sign(
-        { id: usuarioCreado._id, proposito: "confirmacion" },
-        process.env.JWT_SECRET,
-        { expiresIn: "1d" }
-    );
+    const tokenConfirmacion = generarTokenConfirmacion(usuarioCreado._id);
 
     try {
         await enviarEmailConfirmacionService(usuarioCreado.email, usuarioCreado.nombre, tokenConfirmacion);
@@ -82,3 +85,24 @@ export const confirmarCuenta = async (req, res) => {
     res.status(200).json({ message: "¡Cuenta confirmada! Ya podés iniciar sesión" });
 }
 
+export const reenviarConfirmacion = async (req, res) => {
+    const { email } = req.validatedBody;
+
+    const mensajeGenerico = "Si el email corresponde a una cuenta pendiente de confirmación, te enviamos un nuevo link";
+
+    const usuario = await obtenerUsuarioPorEmailService(email);
+    if (!usuario || usuario.cuentaConfirmada) {
+        return res.status(200).json({ message: mensajeGenerico });
+    }
+
+    const tokenConfirmacion = generarTokenConfirmacion(usuario._id);
+
+    try {
+        await enviarEmailConfirmacionService(usuario.email, usuario.nombre, tokenConfirmacion);
+    } catch (error) {
+        console.error("Error al reenviar el mail de confirmación:", error);
+        return res.status(503).json({ message: "No pudimos enviar el email en este momento. Intentá de nuevo más tarde." });
+    }
+
+    res.status(200).json({ message: mensajeGenerico });
+}

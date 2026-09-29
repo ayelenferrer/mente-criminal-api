@@ -9,6 +9,7 @@ import {
 } from '../services/casos.services.js';
 import { generarCasoConIAService } from '../services/ai.services.js';
 import Categoria from '../models/categoria.model.js';
+import { agregarCasoSchema } from '../validators/casos.validators.js';
 
 export const guardarCaso = async (req, res) => {
     const casoData = req.validatedBody;
@@ -32,6 +33,11 @@ export const obtenerCasoPorId = async (req, res) => {
     if (!caso) return res.status(404).json({ message: "Caso no encontrado" });
 
     const esAdmin = req.usuario?.rol === "admin";
+
+    if (!esAdmin && caso.estado !== "publicado") {
+        return res.status(404).json({ message: "Caso no encontrado" });
+    }
+
     const respuesta = esAdmin ? caso : sanitizarCasoParaJugador(caso);
     res.status(200).json({ caso: respuesta });
 }
@@ -74,12 +80,22 @@ export const generarCasoConIA = async (req, res) => {
         return res.status(503).json({ message: "El servicio de IA no está disponible en este momento. Intentá crear el caso manualmente." });
     }
 
-    const casoData = {
+        const casoData = {
         ...casoGeneradoIA,
         categoria: categoriaId,
         dificultad
     };
 
-    const casoGuardado = await guardarCasoService(casoData);
+    const { error, value: casoValidado } = agregarCasoSchema.validate(casoData, {
+        abortEarly: false,
+        stripUnknown: true
+    });
+
+    if (error) {
+        console.error("El caso generado por la IA no cumple el formato esperado:", error.details);
+        return res.status(503).json({ message: "La IA generó un caso con formato inválido. Intentá generarlo de nuevo o creá el caso manualmente." });
+    }
+
+    const casoGuardado = await guardarCasoService(casoValidado);
     res.status(201).json({ casoGuardado });
 }
