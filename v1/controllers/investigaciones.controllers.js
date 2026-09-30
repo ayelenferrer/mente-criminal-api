@@ -47,20 +47,6 @@ export const obtenerInvestigacionPorId = async (req, res) => {
     res.status(200).json({ investigacion });
 }
 
-/*export const editarInvestigacion = async (req, res) => {
-    const { id } = req.params;
-    const investigacionData = req.validatedBody;
-
-    const investigacionExistente = await obtenerInvestigacionPorIdService(id);
-    if (!investigacionExistente) return res.status(404).json({ message: "Investigación no encontrada" });
-    if (investigacionExistente.usuario.toString() !== req.usuario.id) {
-        return res.status(403).json({ message: "No tenés acceso a esta investigación" });
-    }
-
-    const investigacionEditada = await editarInvestigacionService(id, investigacionData);
-    res.status(200).json({ investigacionEditada });
-}*/
-
 export const usarPista = async (req, res) => {
     const { id } = req.params;
     const usuarioId = req.usuario.id;

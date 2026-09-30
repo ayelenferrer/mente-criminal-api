@@ -59,11 +59,6 @@ export const obtenerInvestigacionPorIdService = async (id) => {
     return investigacion;
 }
 
-/*export const editarInvestigacionService = async (id, investigacionData) => {
-    const investigacionEditada = await Investigacion.findByIdAndUpdate(id, investigacionData, { new: true });
-    return investigacionEditada;
-}*/
-
 export const eliminarInvestigacionService = async (id) => {
     const investigacionEliminada = await Investigacion.findByIdAndUpdate(
         id,
