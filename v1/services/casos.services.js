@@ -34,17 +34,27 @@ export const publicarCasoService = async (id) => {
 }
 
 export const editarCasoService = async (id, casoData) => {
-    if (casoData.sospechosos) {
-        const caso = await Caso.findById(id);
-        if (!caso) return null;
-        caso.set(casoData);
+    const caso = await Caso.findById(id);
+    if (!caso) return null;
+
+    // Separamos "solucion" del resto para no reemplazar el objeto entero
+    const { solucion, ...resto } = casoData;
+    caso.set(resto);
+
+    // Cambiamos solo los campos de la solución que llegaron
+    if (solucion) {
+        if (solucion.motivo !== undefined) caso.solucion.motivo = solucion.motivo;
+        if (solucion.explicacionFinal !== undefined) caso.solucion.explicacionFinal = solucion.explicacionFinal;
+    }
+
+    // Si cambiaron los sospechosos, recalculamos quién es el culpable
+    if (resto.sospechosos) {
         const sospechosoCulpable = caso.sospechosos.find(s => s.esCulpable === true);
         caso.solucion.culpableId = sospechosoCulpable._id;
-        await caso.save();
-        return caso;
     }
-    const casoEditado = await Caso.findByIdAndUpdate(id, casoData, { new: true });
-    return casoEditado;
+
+    await caso.save();
+    return caso;
 }
 
 export const eliminarCasoService = async (id) => {
