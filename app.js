@@ -12,7 +12,7 @@ app.use(cors());
 
 const limiter = rateLimit ({
     windowMs: 1 * 60 * 1000 , // 1 minuto 
-    max: 50 , // máximo 10 requests por IP 
+    max: 300 , // máximo 300 requests por IP por minuto (Así podemos correr la colección de Psotman completa)
     message: 'Demasiadas solicitudes desde esta IP, intenta más tarde', 
 });
 app. use( limiter );
