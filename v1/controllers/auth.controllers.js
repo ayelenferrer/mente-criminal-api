@@ -33,7 +33,16 @@ export const login = async (req, res) => {
         process.env.JWT_SECRET,
         { expiresIn: "1h" }
     );
-    res.json({ message: "Login exitoso", token });
+    res.json({
+        message: "Login exitoso",
+        token,
+        usuario: {
+            id: userFound._id,
+            nombre: userFound.nombre,
+            email: userFound.email,
+            plan: userFound.plan
+        }
+    });
 }
 
 export const register = async (req, res) => {
