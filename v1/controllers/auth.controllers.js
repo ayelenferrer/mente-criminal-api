@@ -33,15 +33,12 @@ export const login = async (req, res) => {
         process.env.JWT_SECRET,
         { expiresIn: "1h" }
     );
+     const { _id, nombre, plan, rol } = userFound;
+
     res.json({
         message: "Login exitoso",
         token,
-        usuario: {
-            id: userFound._id,
-            nombre: userFound.nombre,
-            email: userFound.email,
-            plan: userFound.plan
-        }
+        usuario: { id: _id, nombre, email, plan, rol }
     });
 }
 
