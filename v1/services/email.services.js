@@ -11,7 +11,7 @@ const transporter = nodemailer.createTransport({
 });
 
 export const enviarEmailConfirmacionService = async (destinatario, nombre, token) => {
-    const linkConfirmacion = `${process.env.APP_URL}/v1/auth/confirmar/${token}`;
+    const linkConfirmacion = `${process.env.FRONTEND_URL}/confirmar/${token}`;
 
     await transporter.sendMail({
         from: process.env.EMAIL_FROM,
