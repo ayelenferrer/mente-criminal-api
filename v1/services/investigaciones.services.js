@@ -41,14 +41,16 @@ export const obtenerInvestigacionesService = async (usuarioId, page = 1, limit =
         filtro.estado = estado;
     }
 
-    const [investigaciones, total] = await Promise.all([
+    const [investigaciones, total, usadas] = await Promise.all([
         Investigacion.find(filtro).skip(skip).limit(limit),
-        Investigacion.countDocuments(filtro)
+        Investigacion.countDocuments(filtro),
+        Investigacion.countDocuments({ usuario: usuarioId })
     ]);
 
     return {
         investigaciones,
         total,
+        usadas,
         page: Number(page),
         totalPages: Math.ceil(total / limit)
     };
@@ -57,6 +59,15 @@ export const obtenerInvestigacionesService = async (usuarioId, page = 1, limit =
 export const obtenerInvestigacionPorIdService = async (id) => {
     const investigacion = await Investigacion.findOne({ _id: id, eliminada: { $ne: true } });
     return investigacion;
+}
+
+export const editarInvestigacionService = async (id, notas) => {
+    const investigacionEditada = await Investigacion.findByIdAndUpdate(
+        id,
+        { notas },
+        { new: true }
+    );
+    return investigacionEditada;
 }
 
 export const eliminarInvestigacionService = async (id) => {
