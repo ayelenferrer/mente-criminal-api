@@ -11,6 +11,17 @@ const generarTokenConfirmacion = (usuarioId) => {
     );
 }
 
+const generarTokenSesion = (usuario) =>
+    jwt.sign(
+        { id: usuario._id, email: usuario.email, rol: usuario.rol },
+        process.env.JWT_SECRET,
+        { expiresIn: "1h" }
+    );
+
+const datosPublicosUsuario = (u) => ({
+    id: u._id, nombre: u.nombre, email: u.email, rol: u.rol, plan: u.plan
+});
+
 export const login = async (req, res) => {
     const { email, password } = req.validatedBody;
     if (!email || !password) {
@@ -28,12 +39,12 @@ export const login = async (req, res) => {
         return res.status(403).json({ message: "Tenés que confirmar tu cuenta desde el email que te enviamos antes de poder ingresar" });
     }
 
-    const token = jwt.sign(
-        { id: userFound._id, email, rol: userFound.rol },
-        process.env.JWT_SECRET,
-        { expiresIn: "1h" }
-    );
-    res.json({ message: "Login exitoso", token });
+    const token = generarTokenSesion(userFound);
+    res.json({
+        message: "Login exitoso",
+        token,
+        usuario: datosPublicosUsuario(userFound)
+    });
 }
 
 export const register = async (req, res) => {
@@ -82,7 +93,11 @@ export const confirmarCuenta = async (req, res) => {
         return res.status(200).json({ message: "Tu cuenta ya estaba confirmada" });
     }
 
-    res.status(200).json({ message: "¡Cuenta confirmada! Ya podés iniciar sesión" });
+    res.status(200).json({
+        message: "¡Cuenta confirmada! Ya podés iniciar sesión",
+        token: generarTokenSesion(resultado.usuario),
+        usuario: datosPublicosUsuario(resultado.usuario)
+    });
 }
 
 export const reenviarConfirmacion = async (req, res) => {

@@ -52,3 +52,21 @@ export const cambiarPlan = async (req, res) => {
     const { _id, nombre, email, plan } = resultado.usuario;
     res.status(200).json({ usuario: { id: _id, nombre, email, plan } });
 }
+
+
+
+
+export const eliminarUsuarioPorEmail = async (req, res) => {
+    const { email } = req.params;
+
+    const usuario = await obtenerUsuarioPorEmailService(email);
+    if (!usuario) return res.status(404).json({ message: "Usuario no encontrado" });
+
+    // Para no borrar por error la cuenta con la que administrás
+    if (usuario.rol === "admin") {
+        return res.status(403).json({ message: "No se puede eliminar un usuario admin" });
+    }
+
+    await eliminarUsuarioService(usuario._id);
+    res.status(200).json({ message: "Usuario eliminado", email: usuario.email });
+}
