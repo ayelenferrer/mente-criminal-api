@@ -11,8 +11,7 @@ import {
     usarPista,
     analizarHipotesis,
     presentarVeredicto,
-    eliminarInvestigacion,
-    editarInvestigacion
+    eliminarInvestigacion
 } from '../controllers/investigaciones.controllers.js';
 
 const router = express.Router({ mergeParams: true });
@@ -24,7 +23,6 @@ router.patch('/:id', verificarToken, validateBodyMiddleware(editarInvestigacionS
 router.post('/:id/pistas', verificarToken, usarPista);
 router.post('/:id/hipotesis', verificarToken, validateBodyMiddleware(analizarHipotesisSchema), analizarHipotesis);
 router.post('/:id/veredicto', verificarToken, validateBodyMiddleware(presentarVeredictoSchema), presentarVeredicto);
-router.patch('/:id', verificarToken, validateBodyMiddleware(editarInvestigacionSchema), editarInvestigacion);
 router.delete('/:id', verificarToken, eliminarInvestigacion);
 
 export default router;

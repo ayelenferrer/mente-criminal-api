@@ -52,10 +52,3 @@ export const filtrosInvestigacionesSchema = paginacionSchema.keys({
         'any.only': 'El estado debe ser en_curso, resuelto_correcto o resuelto_incorrecto'
     })
 }).unknown(false);
-
-export const editarInvestigacionSchema = joi.object({
-    notas: joi.string().max(500).allow('').required().messages({
-        'string.max': 'Las notas no pueden tener más de {#limit} caracteres',
-        'any.required': 'Las notas son obligatorias'
-    })
-});

@@ -21,7 +21,6 @@ const investigacionSchema = new Schema({
         justificacion: { type: String, default: null },
         evidenciasMarcadas: { type: [Schema.Types.ObjectId], default: [] }
     },
-    notas: { type: String, default: "" },
     puntaje: { type: Number, default: 0 },
     notas: { type: String, default: '', maxlength: 500 },
     estado: { type: String, enum: ["en_curso", "resuelto_correcto", "resuelto_incorrecto"], default: "en_curso" },

@@ -6,8 +6,7 @@ import {
     usarPistaService,
     analizarHipotesisService,
     presentarVeredictoService,
-    eliminarInvestigacionService,
-    editarInvestigacionService
+    eliminarInvestigacionService
 } from '../services/investigaciones.services.js';
 import { obtenerCasoPorIdService } from '../services/casos.services.js';
 
@@ -136,17 +135,4 @@ export const eliminarInvestigacion = async (req, res) => {
 
     const investigacionEliminada = await eliminarInvestigacionService(id);
     res.status(200).json({ investigacionEliminada });
-}
-
-export const editarInvestigacion = async (req, res) => {
-    const { id } = req.params;
-
-    const investigacionExistente = await obtenerInvestigacionPorIdService(id);
-    if (!investigacionExistente) return res.status(404).json({ message: "Investigación no encontrada" });
-    if (investigacionExistente.usuario.toString() !== req.usuario.id) {
-        return res.status(403).json({ message: "No tenés acceso a esta investigación" });
-    }
-
-    const investigacionEditada = await editarInvestigacionService(id, req.validatedBody);
-    res.status(200).json({ investigacionEditada });
 }

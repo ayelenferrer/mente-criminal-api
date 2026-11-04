@@ -159,8 +159,3 @@ export const presentarVeredictoService = async (investigacionId, usuarioId, vere
         solucion: { motivo: caso.solucion.motivo, explicacionFinal: caso.solucion.explicacionFinal }
     };
 }
-
-export const editarInvestigacionService = async (id, datos) => {
-    const investigacionEditada = await Investigacion.findByIdAndUpdate(id, datos, { new: true });
-    return investigacionEditada;
-}
