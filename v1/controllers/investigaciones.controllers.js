@@ -5,8 +5,10 @@ import {
     usarPistaService,
     analizarHipotesisService,
     presentarVeredictoService,
-    eliminarInvestigacionService
+    eliminarInvestigacionService,
+    editarInvestigacionService
 } from '../services/investigaciones.services.js';
+import { obtenerCasoPorIdService } from '../services/casos.services.js';
 
 export const guardarInvestigacion = async (req, res) => {
     const { caso } = req.validatedBody;
@@ -44,7 +46,19 @@ export const obtenerInvestigacionPorId = async (req, res) => {
         return res.status(403).json({ message: "No tenés acceso a esta investigación" });
     }
 
-    res.status(200).json({ investigacion });
+    // La solución solo se revela cuando la investigación ya está resuelta
+    let solucion = null;
+    if (investigacion.estado !== "en_curso") {
+        const caso = await obtenerCasoPorIdService(investigacion.caso);
+        if (caso) {
+            solucion = {
+                motivo: caso.solucion.motivo,
+                explicacionFinal: caso.solucion.explicacionFinal
+            };
+        }
+    }
+
+    res.status(200).json({ investigacion, solucion });
 }
 
 export const usarPista = async (req, res) => {
@@ -107,4 +121,17 @@ export const eliminarInvestigacion = async (req, res) => {
 
     const investigacionEliminada = await eliminarInvestigacionService(id);
     res.status(200).json({ investigacionEliminada });
+}
+
+export const editarInvestigacion = async (req, res) => {
+    const { id } = req.params;
+
+    const investigacionExistente = await obtenerInvestigacionPorIdService(id);
+    if (!investigacionExistente) return res.status(404).json({ message: "Investigación no encontrada" });
+    if (investigacionExistente.usuario.toString() !== req.usuario.id) {
+        return res.status(403).json({ message: "No tenés acceso a esta investigación" });
+    }
+
+    const investigacionEditada = await editarInvestigacionService(id, req.validatedBody);
+    res.status(200).json({ investigacionEditada });
 }

@@ -22,6 +22,7 @@ const investigacionSchema = new Schema({
         evidenciasMarcadas: { type: [Schema.Types.ObjectId], default: [] }
     },
     puntaje: { type: Number, default: 0 },
+    notas: { type: String, default: '', maxlength: 500 },
     estado: { type: String, enum: ["en_curso", "resuelto_correcto", "resuelto_incorrecto"], default: "en_curso" },
     eliminada: { type: Boolean, default: false }
 }, { timestamps: true });
