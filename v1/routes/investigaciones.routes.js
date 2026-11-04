@@ -7,6 +7,7 @@ import {
     guardarInvestigacion,
     obtenerInvestigaciones,
     obtenerInvestigacionPorId,
+    editarInvestigacion,
     usarPista,
     analizarHipotesis,
     presentarVeredicto,
@@ -19,6 +20,7 @@ const router = express.Router({ mergeParams: true });
 router.get('/', verificarToken, validateQueryMiddleware(filtrosInvestigacionesSchema), obtenerInvestigaciones);
 router.get('/:id', verificarToken, obtenerInvestigacionPorId);
 router.post('/', verificarToken, validateBodyMiddleware(crearInvestigacionSchema), guardarInvestigacion);
+router.patch('/:id', verificarToken, validateBodyMiddleware(editarInvestigacionSchema), editarInvestigacion);
 router.post('/:id/pistas', verificarToken, usarPista);
 router.post('/:id/hipotesis', verificarToken, validateBodyMiddleware(analizarHipotesisSchema), analizarHipotesis);
 router.post('/:id/veredicto', verificarToken, validateBodyMiddleware(presentarVeredictoSchema), presentarVeredicto);

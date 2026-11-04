@@ -9,6 +9,14 @@ export const crearInvestigacionSchema = joi.object({
     })
 });
 
+export const editarInvestigacionSchema = joi.object({
+    notas: joi.string().max(500).allow("").required().messages({
+        'string.base': 'Las notas deben ser un texto',
+        'string.max': 'Las notas no pueden tener más de {#limit} caracteres',
+        'any.required': 'Las notas son obligatorias'
+    })
+});
+
 export const analizarHipotesisSchema = joi.object({
     hipotesis: joi.string().min(10).max(1000).required().messages({
         'string.min': 'La hipótesis debe tener al menos {#limit} caracteres',
