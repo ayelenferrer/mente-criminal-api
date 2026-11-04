@@ -3,7 +3,9 @@ import mongoose, { Schema } from "mongoose";
 const sospechosoSchema = new Schema({
     nombre: { type: String, required: true },
     descripcion: { type: String, required: true },
-    esCulpable: { type: Boolean, required: true, default: false }
+    esCulpable: { type: Boolean, required: true, default: false },
+    // Foto tipo ficha policial; la sube el admin al revisar el caso
+    imagen: { type: String, default: null }
 });
 
 const evidenciaSchema = new Schema({

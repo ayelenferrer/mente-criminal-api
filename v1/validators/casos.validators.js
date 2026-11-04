@@ -1,7 +1,15 @@
 import joi from "joi";
 import { paginacionSchema } from './common.validators.js';
 
+// Al editar, el front manda el _id de cada sospechoso y evidencia:
+// así Mongoose los conserva y las investigaciones ya jugadas siguen apuntando a ellos
+const idSubdocumento = joi.string().hex().length(24).messages({
+    'string.hex': 'El identificador debe ser un id válido',
+    'string.length': 'El identificador debe ser un id válido'
+});
+
 const sospechosoSchema = joi.object({
+    _id: idSubdocumento,
     nombre: joi.string().min(2).max(80).required().messages({
         'string.min': 'El nombre del sospechoso debe tener al menos {#limit} caracteres',
         'string.max': 'El nombre del sospechoso no puede tener más de {#limit} caracteres',
@@ -14,10 +22,14 @@ const sospechosoSchema = joi.object({
     }),
     esCulpable: joi.boolean().required().messages({
         'any.required': 'Debe indicarse si el sospechoso es culpable o no'
+    }),
+    imagen: joi.string().uri().allow(null).messages({
+        'string.uri': 'La foto del sospechoso debe ser una URL válida'
     })
 });
 
 const evidenciaSchema = joi.object({
+    _id: idSubdocumento,
     tipo: joi.string().min(2).max(40).required().messages({
         'string.min': 'El tipo de evidencia debe tener al menos {#limit} caracteres',
         'string.max': 'El tipo de evidencia no puede tener más de {#limit} caracteres',

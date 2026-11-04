@@ -8,7 +8,7 @@ export const subirImagen = async (req, res) => {
         await runMulterSingle(upload, "imagen", req, res);
 
         if (!req.file) {
-            return res.status(400).json({ error: "No se subió ningún archivo" });
+            return res.status(400).json({ message: "No se subió ningún archivo" });
         }
 
         // Permitir especificar carpeta vía req.body.folder, por defecto 'uploads'
@@ -22,7 +22,15 @@ export const subirImagen = async (req, res) => {
 
         return res.json({ url: result.secure_url, folder: result.folder });
     } catch (error) {
+        // Errores del archivo enviado: son del usuario, no del servidor
+        if (error.code === "LIMIT_FILE_SIZE") {
+            return res.status(400).json({ message: "La imagen no puede pesar más de 4 MB" });
+        }
+        if (error.code === "TIPO_NO_PERMITIDO") {
+            return res.status(400).json({ message: error.message });
+        }
+
         console.error("Error al subir imagen:", error);
-        return res.status(500).json({ error: "Error al subir imagen" });
+        return res.status(500).json({ message: "Error al subir imagen" });
     }
 };
