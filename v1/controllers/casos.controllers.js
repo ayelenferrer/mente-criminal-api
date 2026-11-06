@@ -64,6 +64,7 @@ export const eliminarCaso = async (req, res) => {
     res.status(200).json({ casoEliminado });
 }
 
+// La IA solo propone el caso: no se guarda hasta que el admin lo acepta (POST /casos)
 export const generarCasoConIA = async (req, res) => {
     const { categoria: categoriaId, dificultad, tema } = req.validatedBody;
 
@@ -77,25 +78,25 @@ export const generarCasoConIA = async (req, res) => {
         casoGeneradoIA = await generarCasoConIAService(categoriaEncontrada.nombre, dificultad, tema);
     } catch (error) {
         console.error("Error al generar caso con IA:", error);
-        return res.status(503).json({ message: "El servicio de IA no está disponible en este momento. Intentá crear el caso manualmente." });
+        return res.status(503).json({ message: "El servicio de IA no está disponible en este momento. Intentá de nuevo en unos minutos." });
     }
 
-        const casoData = {
+    const casoData = {
         ...casoGeneradoIA,
         categoria: categoriaId,
         dificultad
     };
 
-    const { error, value: casoValidado } = agregarCasoSchema.validate(casoData, {
+    // Se valida con el mismo esquema que POST /casos: si pasa acá, se va a poder guardar
+    const { error, value: casoPropuesto } = agregarCasoSchema.validate(casoData, {
         abortEarly: false,
         stripUnknown: true
     });
 
     if (error) {
         console.error("El caso generado por la IA no cumple el formato esperado:", error.details);
-        return res.status(503).json({ message: "La IA generó un caso con formato inválido. Intentá generarlo de nuevo o creá el caso manualmente." });
+        return res.status(503).json({ message: "La IA generó un caso con formato inválido. Intentá generarlo de nuevo." });
     }
 
-    const casoGuardado = await guardarCasoService(casoValidado);
-    res.status(201).json({ casoGuardado });
+    res.status(200).json({ casoPropuesto });
 }
