@@ -2,7 +2,7 @@ import express from 'express';
 import { validateBodyMiddleware } from '../middlewares/validateBody.middleware.js';
 import { validateQueryMiddleware } from '../middlewares/validateQuery.middleware.js';
 import { verificarToken } from '../middlewares/auth.middleware.js';
-import { crearInvestigacionSchema, analizarHipotesisSchema, presentarVeredictoSchema, filtrosInvestigacionesSchema, editarInvestigacionSchema } from '../validators/investigaciones.validators.js';
+import { crearInvestigacionSchema, editarInvestigacionSchema, analizarHipotesisSchema, presentarVeredictoSchema, filtrosInvestigacionesSchema } from '../validators/investigaciones.validators.js';
 import {
     guardarInvestigacion,
     obtenerInvestigaciones,

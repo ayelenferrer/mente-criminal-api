@@ -2,6 +2,7 @@ import Investigacion from '../models/investigacion.model.js';
 import Usuario from '../models/usuario.model.js';
 import Caso from '../models/caso.model.js';
 import { analizarHipotesisIAService } from './ai.services.js';
+import { obtenerSolucionCasoService } from './casos.services.js';
 
 const LIMITE_PLUS = 4;
 const MAX_PISTAS = 3;
@@ -156,6 +157,16 @@ export const presentarVeredictoService = async (investigacionId, usuarioId, vere
     return {
         investigacion,
         esCorrecto,
-        solucion: { motivo: caso.solucion.motivo, explicacionFinal: caso.solucion.explicacionFinal }
+        solucion: await obtenerSolucionCasoService(caso._id)
     };
+}
+
+// Cuántas investigaciones activas tiene un caso (las eliminadas por el jugador no cuentan)
+export const contarInvestigacionesDeCasoService = async (casoId) => {
+    return Investigacion.countDocuments({ caso: casoId, eliminada: { $ne: true } });
+}
+
+// Ids de los casos que el jugador está investigando o ya investigó
+export const obtenerCasosInvestigadosService = async (usuarioId) => {
+    return Investigacion.distinct("caso", { usuario: usuarioId, eliminada: { $ne: true } });
 }
