@@ -8,9 +8,17 @@ export const guardarCasoService = async (casoData) => {
     return casoNuevo;
 }
 
-export const obtenerCasosService = async (esAdmin, page = 1, limit = 10, filtros = {}) => {
+// Jugador: ve los publicados y, de los archivados, solo los que ya investigó
+export const obtenerCasosService = async (esAdmin, page = 1, limit = 10, filtros = {}, idsInvestigados = []) => {
     const skip = (page - 1) * limit;
-    const filtro = esAdmin ? {} : { estado: "publicado" };
+    const filtro = esAdmin
+        ? {}
+        : {
+            $or: [
+                { estado: "publicado" },
+                { estado: "archivado", _id: { $in: idsInvestigados } }
+            ]
+        };
 
     if (filtros.categoria) filtro.categoria = filtros.categoria;
     if (filtros.dificultad) filtro.dificultad = filtros.dificultad;
@@ -28,9 +36,15 @@ export const obtenerCasoPorIdService = async (id) => {
     return caso;
 }
 
+// Publicar un borrador o desarchivar un archivado
 export const publicarCasoService = async (id) => {
     const casoPublicado = await Caso.findByIdAndUpdate(id, { estado: "publicado" }, { new: true });
     return casoPublicado;
+}
+
+export const archivarCasoService = async (id) => {
+    const casoArchivado = await Caso.findByIdAndUpdate(id, { estado: "archivado" }, { new: true });
+    return casoArchivado;
 }
 
 export const editarCasoService = async (id, casoData) => {
@@ -68,4 +82,21 @@ export const sanitizarCasoParaJugador = (caso) => {
     delete casoObj.pistas;
     casoObj.sospechosos = casoObj.sospechosos.map(({ esCulpable, ...resto }) => resto);
     return casoObj;
+}
+
+// Solución del caso para una investigación ya cerrada
+export const obtenerSolucionCasoService = async (casoId) => {
+    const caso = await Caso.findById(casoId);
+    if (!caso || !caso.solucion) return null;
+
+    // .id() busca un subdocumento por su _id dentro del array
+    const culpable = caso.sospechosos.id(caso.solucion.culpableId);
+
+    return {
+        motivo: caso.solucion.motivo,
+        explicacionFinal: caso.solucion.explicacionFinal,
+        culpable: culpable
+            ? { _id: culpable._id, nombre: culpable.nombre, imagen: culpable.imagen }
+            : null
+    };
 }

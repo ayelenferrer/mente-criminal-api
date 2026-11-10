@@ -8,6 +8,7 @@ import {
     presentarVeredictoService,
     eliminarInvestigacionService
 } from '../services/investigaciones.services.js';
+import { obtenerSolucionCasoService } from '../services/casos.services.js';
 
 export const guardarInvestigacion = async (req, res) => {
     const { caso } = req.validatedBody;
@@ -21,7 +22,7 @@ export const guardarInvestigacion = async (req, res) => {
     if (resultado.error === "CASO_NO_PUBLICADO") {
         return res.status(400).json({ message: "No se puede investigar un caso que no está publicado" });
     }
-        if (resultado.error === "LIMITE_ALCANZADO") {
+    if (resultado.error === "LIMITE_ALCANZADO") {
         return res.status(403).json({ message: "Alcanzaste el límite de 4 investigaciones del plan plus. Mejorá a premium para continuar." });
     }
 
@@ -45,7 +46,12 @@ export const obtenerInvestigacionPorId = async (req, res) => {
         return res.status(403).json({ message: "No tenés acceso a esta investigación" });
     }
 
-    res.status(200).json({ investigacion });
+    // La solución solo se revela cuando la investigación ya está cerrada
+    const solucion = investigacion.estado !== "en_curso"
+        ? await obtenerSolucionCasoService(investigacion.caso)
+        : null;
+
+    res.status(200).json({ investigacion, solucion });
 }
 
 export const editarInvestigacion = async (req, res) => {

@@ -36,7 +36,7 @@ const casoSchema = new Schema({
         motivo: { type: String, required: true },
         explicacionFinal: { type: String, required: true }
     },
-    estado: { type: String, enum: ["borrador", "publicado"], default: "borrador" }
+    estado: { type: String, enum: ["borrador", "publicado", "archivado"], default: "borrador" }
 });
 
 export default mongoose.model("Caso", casoSchema);
